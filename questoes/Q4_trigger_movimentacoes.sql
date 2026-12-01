@@ -1,6 +1,7 @@
 -- =====================================================================
 -- Atividade-04 · Questão 4 (2,0) – Trigger trg_mov_bi (BEFORE INSERT)
--- Aluno(s): ____________________________________________________________
+-- Aluno(s): Kaike Nolêto Dos Santos
+-- Aluno(s): Marcos Vennycios Alves Pereira
 -- =====================================================================
 -- Crie o trigger trg_mov_bi, que dispara ANTES de cada INSERT em
 -- movimentacoes e arruma/valida a linha que vai entrar (NEW):
@@ -24,6 +25,22 @@ BEGIN
 
   -- escreva aqui
 
+  SET NEW.tipo = LOWER(TRIM(NEW.tipo));
+
+  IF NEW.tipo IS NULL OR NEW.tipo NOT IN ('credito', 'debito') THEN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'Tipo inválido';
+  END IF;
+
+  IF NEW.valor IS NULL OR NEW.valor <= 0 THEN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'Valor inválido';
+  END IF;
+
+  IF NEW.descricao IS NULL OR TRIM(NEW.descricao) = '' THEN
+    SET NEW.descricao = 'Sem descrição';
+  END IF;
+
 END $$
 DELIMITER ;
 
@@ -42,8 +59,8 @@ DELIMITER ;
 --
 -- Pergunta: este trigger também vale quando a procedure sacar (Q1)
 -- grava uma movimentação? Por quê?
--- Resposta: ______________________________________________________
-
+-- Resposta: Sim. Porque o trigger é executado automaticamente antes de qualquer INSERT na tabela movimentacoes, independentemente de a inserção ser feita diretamente ou por uma procedure.
+--
 -- ------------------------- RESULTADO OBTIDO --------------------------
 -- Cole aqui (como comentário) o que o MySQL mostrou nos testes,
 -- ou salve um print em evidencias/Q4.png

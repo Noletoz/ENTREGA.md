@@ -1,6 +1,7 @@
 -- =====================================================================
 -- Atividade-04 · Questão 2 (2,0) – Procedure resumo_conta (parâmetros OUT)
--- Aluno(s): ____________________________________________________________
+-- Aluno(s): Kaike Nolêto Dos Santos
+-- Aluno(s): Marcos Vennycios Alves Pereira
 -- =====================================================================
 -- Crie a procedure
 --   resumo_conta(IN  p_conta    INT,
@@ -31,6 +32,14 @@ BEGIN
 
   -- escreva aqui
 
+  SELECT
+    IFNULL(SUM(CASE WHEN tipo = 'credito' THEN valor ELSE 0 END), 0),
+    IFNULL(SUM(CASE WHEN tipo = 'debito' THEN valor ELSE 0 END), 0),
+    COUNT(*)
+  INTO p_creditos, p_debitos, p_qtd
+  FROM movimentacoes
+  WHERE id_conta = p_conta;
+
 END $$
 DELIMITER ;
 
@@ -42,8 +51,8 @@ DELIMITER ;
 -- CALL resumo_conta(4, @c, @d, @q);  SELECT @c, @d, @q;   -- 0.00 | 0.00 | 0
 --
 -- Pergunta: para o Bruno, quanto dá @c - @d? Bate com o saldo dele?
--- Resposta: ______________________________________________________
-
+-- Resposta: 500.00. Sim, bate com o saldo inicial dele.
+--
 -- ------------------------- RESULTADO OBTIDO --------------------------
 -- Cole aqui (como comentário) o que o MySQL mostrou nos testes,
 -- ou salve um print em evidencias/Q2.png

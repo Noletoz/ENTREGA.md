@@ -1,6 +1,7 @@
 -- =====================================================================
 -- Atividade-04 · Questão 5 (2,0) – Trigger trg_contas_au (AFTER UPDATE)
--- Aluno(s): ____________________________________________________________
+-- Aluno(s): Kaike Nolêto Dos Santos
+-- Aluno(s): Marcos Vennycios Alves Pereira
 -- =====================================================================
 -- O banco precisa guardar o histórico de todas as mudanças de saldo.
 -- Crie o trigger trg_contas_au, que dispara DEPOIS de cada UPDATE em
@@ -20,7 +21,12 @@ AFTER UPDATE ON contas
 FOR EACH ROW
 BEGIN
 
-  -- escreva aqui
+  IF OLD.saldo <> NEW.saldo THEN
+    INSERT INTO auditoria
+      (id_conta, saldo_antigo, saldo_novo, usuario, data_hora)
+    VALUES
+      (NEW.id_conta, OLD.saldo, NEW.saldo, CURRENT_USER(), NOW());
+  END IF;
 
 END $$
 DELIMITER ;
@@ -39,9 +45,8 @@ DELIMITER ;
 --
 -- Pergunta: ninguém chamou o trigger no CALL sacar. Como a linha
 -- apareceu na auditoria?
--- Resposta: ______________________________________________________
+-- Resposta: O trigger é executado automaticamente pelo MySQL após qualquer UPDATE na tabela contas. Como a procedure sacar atualiza o saldo da conta por meio de um UPDATE, o trigger é disparado automaticamente e registra a alteração na tabela auditoria.
 
 -- ------------------------- RESULTADO OBTIDO --------------------------
 -- Cole aqui (como comentário) o que o MySQL mostrou nos testes,
 -- ou salve um print em evidencias/Q5.png
---

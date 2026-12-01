@@ -1,6 +1,7 @@
 -- =====================================================================
 -- Atividade-04 · Questão 3 (2,0) – Procedure aplicar_rendimento (transação)
--- Aluno(s): ____________________________________________________________
+-- Aluno(s): Kaike Nolêto Dos Santos
+-- Aluno(s): Marcos Vennycios Alves Pereira
 -- =====================================================================
 -- Crie a procedure
 --   aplicar_rendimento(IN p_taxa DECIMAL(5,2), OUT p_qtd INT)
@@ -36,6 +37,34 @@ BEGIN
 
   -- escreva aqui (validação, START TRANSACTION, ..., COMMIT)
 
+  IF p_taxa IS NULL OR p_taxa <= 0 THEN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'Taxa inválida';
+  END IF;
+
+  SET p_qtd = 0;
+
+  START TRANSACTION;
+
+  INSERT INTO movimentacoes (id_conta, tipo, valor, descricao)
+  SELECT
+    id_conta,
+    'credito',
+    ROUND(saldo * p_taxa / 100, 2),
+    'Rendimento'
+  FROM contas
+  WHERE status = 'ATIVA'
+    AND saldo > 0;
+
+  SET p_qtd = ROW_COUNT();
+
+  UPDATE contas
+  SET saldo = saldo + ROUND(saldo * p_taxa / 100, 2)
+  WHERE status = 'ATIVA'
+    AND saldo > 0;
+
+  COMMIT;
+
 END $$
 DELIMITER ;
 
@@ -51,8 +80,8 @@ DELIMITER ;
 -- CALL aplicar_rendimento(0, @q);   -- ERROR 1644 (45000): Taxa inválida
 --
 -- Pergunta: por que Diego e Elisa não receberam nada?
--- Resposta: ______________________________________________________
-
+-- Resposta: Diego possui saldo zero e Elisa está com a conta bloqueada.
+--
 -- ------------------------- RESULTADO OBTIDO --------------------------
 -- Cole aqui (como comentário) o que o MySQL mostrou nos testes,
 -- ou salve um print em evidencias/Q3.png
